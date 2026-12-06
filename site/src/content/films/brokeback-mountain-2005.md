@@ -37,6 +37,7 @@ scores:
   confidence: 0.78
   final: 66
 selection:
+  issue: '2026-12-07'
   angle: 李安用西部风景包裹的克制情感，值得在题材标签之外重看。
 dataStatus: verified
 sources:

@@ -37,6 +37,7 @@ scores:
   confidence: 0.78
   final: 68
 selection:
+  issue: '2026-12-07'
   angle: 从“西部片如何被莱昂内终结”切入，而非重复经典标签。
 dataStatus: verified
 sources:

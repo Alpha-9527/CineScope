@@ -6,6 +6,16 @@ const MIN_VOTE_COUNT = 400;
 const MAX_VOTE_COUNT = 10000;
 const MIN_VOTE_AVERAGE = 7.6;
 const MIN_AGE_YEARS = 3;
+const MAX_DISCOVER_PAGE = 500;
+
+// TMDb 的 vote_average.desc 排序下，前几页是固定的同一批影片；
+// 每天只翻固定页会永远采到相同结果，必须按天轮换页码才能持续发现新片。
+function rotatedPages(pages, totalPages) {
+  const safeTotal = Math.max(1, Math.min(totalPages || 1, MAX_DISCOVER_PAGE));
+  const dayIndex = Math.floor(Date.now() / 86_400_000);
+  const start = (dayIndex * pages) % safeTotal;
+  return [...new Set(Array.from({ length: Math.min(pages, safeTotal) }, (_, i) => ((start + i) % safeTotal) + 1))];
+}
 
 export function slugify(text) {
   return text
@@ -106,8 +116,12 @@ export async function runDiscover({
   const picked = [];
   const seen = new Set();
 
-  for (let page = 1; page <= pages && picked.length < limit; page += 1) {
-    const data = await discoverMovies({ page, region, language, yearFrom, yearTo });
+  const query = { region, language, yearFrom, yearTo };
+  const first = await discoverMovies({ ...query, page: 1 });
+  const pageList = pages <= 1 ? [1] : rotatedPages(pages, first.total_pages);
+
+  for (const page of pageList) {
+    const data = page === 1 ? first : await discoverMovies({ ...query, page });
     for (const item of data.results ?? []) {
       if (seen.has(item.id)) continue;
       if ((item.vote_count ?? 0) < MIN_VOTE_COUNT) continue;
@@ -120,7 +134,7 @@ export async function runDiscover({
       picked.push(item);
       if (picked.length >= limit) break;
     }
-    if ((data.total_pages ?? 1) <= page) break;
+    if (picked.length >= limit) break;
   }
 
   const results = [];
@@ -152,6 +166,7 @@ export async function runDiscover({
   return {
     scanned: picked.length,
     inserted: results.filter((r) => r.action === 'inserted').length,
+    pageWindow: pageList,
     results,
   };
 }

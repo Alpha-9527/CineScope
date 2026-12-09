@@ -37,6 +37,7 @@ scores:
   confidence: 0.8
   final: 69
 selection:
+  issue: '2026-12-10'
   angle: 从威尔斯的长镜头与边境腐败寓言切入，看黑色电影如何用影像讲道德沦陷。
 dataStatus: verified
 sources:
